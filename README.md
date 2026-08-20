@@ -85,5 +85,3 @@ print(senha)
 - Módulos padrão: `string`, `secrets`
 
 ---
-
-Projeto desenvolvido como exercício de estudo em Python, POO e fundamentos de AppSec.
