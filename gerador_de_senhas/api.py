@@ -2,6 +2,7 @@ import secrets
 import string
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Gerador de Senhas Seguras API")
@@ -13,6 +14,54 @@ class GerarSenhaRequest(BaseModel):
     minusculas: bool = True
     numeros: bool = True
     simbolos: bool = True
+
+
+@app.get("/", response_class=HTMLResponse)
+def pagina():
+    return """
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="utf-8">
+      <title>Gerador de Senhas Seguras</title>
+    </head>
+    <body>
+      <h1>Gerador de Senhas Seguras</h1>
+
+      <label>Tamanho da senha:
+        <input type="number" id="tamanho" value="12" min="8" max="128">
+      </label><br><br>
+
+      <label><input type="checkbox" id="maiusculas" checked> Letras maiúsculas</label><br>
+      <label><input type="checkbox" id="minusculas" checked> Letras minúsculas</label><br>
+      <label><input type="checkbox" id="numeros" checked> Números</label><br>
+      <label><input type="checkbox" id="simbolos" checked> Símbolos</label><br><br>
+
+      <button onclick="gerar()">Gerar senha</button>
+
+      <p id="resultado"></p>
+
+      <script>
+        async function gerar() {
+          const res = await fetch("/gerar-senha", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+              tamanho: Number(document.getElementById("tamanho").value),
+              maiusculas: document.getElementById("maiusculas").checked,
+              minusculas: document.getElementById("minusculas").checked,
+              numeros: document.getElementById("numeros").checked,
+              simbolos: document.getElementById("simbolos").checked
+            })
+          });
+          const data = await res.json();
+          document.getElementById("resultado").textContent =
+            res.ok ? data.senha : (data.detail || "Erro ao gerar a senha");
+        }
+      </script>
+    </body>
+    </html>
+    """
 
 
 @app.get("/health")
